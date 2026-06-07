@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management - Moaz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:      #f5f3ee;
+            --surface: #ffffff;
+            --border:  #e0ddd6;
+            --ink:     #1a1a1a;
+            --muted:   #888580;
+            --green:   #1a7a4a;
+            --green-bg:#e8f5ee;
+            --red:     #c0392b;
+            --red-bg:  #fdf0ee;
+            --amber:   #b45309;
+            --amber-bg:#fef3e2;
+            --radius:  8px;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* ── Header ── */
+        header {
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+        }
+        header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        header h1 span { color: var(--green); }
+        .tag {
+            font-size: .65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: .2rem .5rem;
+            border-radius: 4px;
+        }
+
+        /* ── Layout ── */
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        /* ── Panel ── */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+        .panel-title {
+            font-family: 'Syne', sans-serif;
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1.25rem;
+            padding-bottom: .75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ── Form ── */
+        .form-group { margin-bottom: .9rem; }
+        label {
+            display: block;
+            font-size: .68rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: .35rem;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--ink);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: .85rem;
+            padding: .55rem .8rem;
+            outline: none;
+            transition: border-color .15s;
+        }
+        input:focus { border-color: var(--ink); }
+        input:disabled { opacity: .5; cursor: not-allowed; }
+
+        .btn-row { display: flex; gap: .6rem; margin-top: 1.1rem; }
+        .btn {
+            flex: 1;
+            padding: .6rem;
+            border: 1.5px solid transparent;
+            border-radius: 5px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: .78rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity .15s;
+        }
+        .btn:hover { opacity: .8; }
+        .btn-add    { background: var(--green);    color: #fff; border-color: var(--green); }
+        .btn-save   { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+        .btn-cancel { background: var(--bg);       color: var(--muted); border-color: var(--border); }
+
+        /* ── Table ── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        thead tr { border-bottom: 2px solid var(--ink); }
+        th {
+            font-family: 'Syne', sans-serif;
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: .7rem 1rem;
+            text-align: left;
+        }
+        td {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafaf8; }
+
+        .actions { display: flex; gap: .5rem; }
+        .a-edit, .a-del {
+            font-size: .7rem;
+            padding: .28rem .6rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity .15s;
+        }
+        .a-edit:hover, .a-del:hover { opacity: .75; }
+        .a-edit { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); }
+        .a-del  { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red); }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 3rem;
+            font-size: .8rem;
+        }
+
+        @media (max-width: 720px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Student <span>CRUD</span></h1>
+    <span class="tag">Spring Boot 2.7</span>
+    <span class="tag">Moaz El Ejla</span>
+</header>
+
+<div class="layout">
+
+    <!-- ══ FORM PANEL ══ -->
+    <div class="panel">
+
+        <!-- ADD FORM -->
+        <div th:if="${student.id == null}">
+            <div class="panel-title">Add New Student</div>
+            <form th:action="@{/students/add}" th:object="${student}" method="post">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" th:field="*{name}" placeholder="Student name" required />
+                </div>
+                <div class="form-group">
+                    <label>Major</label>
+                    <input type="text" th:field="*{major}" placeholder="e.g. IT" required />
+                </div>
+                <div class="form-group">
+                    <label>Grade</label>
+                    <input type="number" th:field="*{grade}" placeholder="0.0 – 100.0" step="0.1" required />
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-add">+ Add Student</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- EDIT FORM -->
+        <div th:if="${student.id != null}">
+            <div class="panel-title">Edit Student</div>
+            <form th:action="@{/students/update}" th:object="${student}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <div class="form-group">
+                    <label>ID</label>
+                    <input type="text" th:value="${student.id}" disabled />
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" th:field="*{name}" required />
+                </div>
+                <div class="form-group">
+                    <label>Major</label>
+                    <input type="text" th:field="*{major}" required />
+                </div>
+                <div class="form-group">
+                    <label>Grade</label>
+                    <input type="number" th:field="*{grade}" step="0.1" required />
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-save">Save Changes</button>
+                    <a href="/students" class="btn btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- ══ TABLE PANEL ══ -->
+    <div class="panel">
+        <div class="panel-title">All Students</div>
+        <div class="table-wrap">
+            <table th:if="${!students.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Major</th>
+                        <th>Grade</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${students}">
+                        <td th:text="${s.id}"></td>
+                        <td th:text="${s.name}"></td>
+                        <td th:text="${s.major}"></td>
+                        <td th:text="${s.grade}"></td>
+                        <td>
+                            <div class="actions">
+                                <a th:href="@{/students/edit/{id}(id=${s.id})}" class="a-edit">Edit</a>
+                                <a th:href="@{/students/delete/{id}(id=${s.id})}"
+                                   class="a-del"
+                                   onclick="return confirm('Delete this student?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${students.isEmpty()}">
+                No students yet — add one from the form!
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
